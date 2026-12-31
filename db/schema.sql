@@ -1,0 +1,17 @@
+CREATE DATABASE IF NOT EXISTS wandr CHARACTER SET utf8mb4;
+USE wandr;
+CREATE TABLE IF NOT EXISTS users(id INT AUTO_INCREMENT PRIMARY KEY, first_name VARCHAR(50) NOT NULL, last_name VARCHAR(50), email VARCHAR(120) UNIQUE NOT NULL, password_hash VARCHAR(100) NOT NULL, dob DATE);
+CREATE TABLE IF NOT EXISTS user_phones(user_id INT, phone VARCHAR(15), PRIMARY KEY(user_id,phone), FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS trips(id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, name VARCHAR(100) NOT NULL, start_date DATE NOT NULL, end_date DATE NOT NULL, budget DECIMAL(12,2) NOT NULL CHECK(budget>0), CHECK(end_date>=start_date), FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS destinations(id INT AUTO_INCREMENT PRIMARY KEY, trip_id INT NOT NULL, city VARCHAR(80) NOT NULL, country VARCHAR(80), FOREIGN KEY(trip_id) REFERENCES trips(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS itinerary(id INT AUTO_INCREMENT PRIMARY KEY, trip_id INT NOT NULL, day_no INT NOT NULL, time VARCHAR(20), activity VARCHAR(255) NOT NULL, cost DECIMAL(10,2) DEFAULT 0, FOREIGN KEY(trip_id) REFERENCES trips(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS transport(id INT AUTO_INCREMENT PRIMARY KEY, trip_id INT NOT NULL, mode VARCHAR(30) NOT NULL, from_place VARCHAR(80), to_place VARCHAR(80), cost DECIMAL(10,2) DEFAULT 0, FOREIGN KEY(trip_id) REFERENCES trips(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS expenses(id INT AUTO_INCREMENT PRIMARY KEY, trip_id INT NOT NULL, category ENUM('Food','Transport','Accommodation','Shopping','Activities','Other') NOT NULL, amount DECIMAL(10,2) NOT NULL CHECK(amount>0), spent_on DATE NOT NULL, notes VARCHAR(255), FOREIGN KEY(trip_id) REFERENCES trips(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS notifications(id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, message VARCHAR(255) NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE);
+CREATE TABLE IF NOT EXISTS kb_chunks(id INT AUTO_INCREMENT PRIMARY KEY, source VARCHAR(100), content TEXT, embedding JSON);
+DROP TRIGGER IF EXISTS trip_created;
+CREATE TRIGGER trip_created AFTER INSERT ON trips FOR EACH ROW INSERT INTO notifications(user_id,message) VALUES(NEW.user_id,CONCAT('Trip created: ',NEW.name));
+DROP TRIGGER IF EXISTS budget_insert;
+CREATE TRIGGER budget_insert AFTER INSERT ON expenses FOR EACH ROW INSERT INTO notifications(user_id,message) SELECT user_id,CONCAT('Budget exceeded: ',name) FROM trips WHERE id=NEW.trip_id AND budget<(SELECT SUM(amount) FROM expenses WHERE trip_id=NEW.trip_id);
+DROP TRIGGER IF EXISTS budget_update;
+CREATE TRIGGER budget_update AFTER UPDATE ON expenses FOR EACH ROW INSERT INTO notifications(user_id,message) SELECT user_id,CONCAT('Budget exceeded: ',name) FROM trips WHERE id=NEW.trip_id AND budget<(SELECT SUM(amount) FROM expenses WHERE trip_id=NEW.trip_id);
