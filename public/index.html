@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wandr</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script></head><body>
+<header><b>Wandr</b><button id="logout">Sign out</button></header>
+<p id="msg" role="status"></p>
+<form id="auth" class="card"><h2>Sign in or create an account</h2>
+<input name="email" type="email" placeholder="Email" required><input name="password" type="password" placeholder="Password (6+ characters)" required>
+<details><summary>New here? Add your details</summary><input name="first_name" placeholder="First name"><input name="last_name" placeholder="Last name"><label>Date of birth<input name="dob" type="date"></label><input name="phone" placeholder="Phone"></details>
+<button value="login">Sign in</button> <button value="register">Create account</button></form>
+<main id="app" hidden>
+<section class="card"><h2>Your trips</h2><select id="trips" aria-label="Trip"></select> <button id="delTrip">Delete trip</button>
+<details><summary>New trip</summary><form id="newTrip"><input name="name" placeholder="Trip name" required><input name="city" placeholder="City" required><input name="country" placeholder="Country" value="India"><label>Start<input name="start_date" type="date" required></label><label>End<input name="end_date" type="date" required></label><input name="budget" type="number" min="1" placeholder="Budget (₹)" required><button>Create trip</button></form></details></section>
+<section class="card"><h2>Budget</h2><p id="summary"></p><progress id="bar" max="100"></progress><canvas id="chart"></canvas><button id="csv">Download CSV</button> <button id="pdf">Download PDF</button></section>
+<section class="card"><h2>Expenses</h2><form id="smart"><input name="text" placeholder="Try: paid 450 for lunch" required><button>Add with AI</button></form>
+<form id="expense"><select name="category"><option>Food<option>Transport<option>Accommodation<option>Shopping<option>Activities<option>Other</select><input name="amount" type="number" min="1" step="0.01" placeholder="Amount" required><input name="spent_on" type="date" required><input name="notes" placeholder="Notes"><button>Add expense</button></form><ul id="list"></ul></section>
+<section class="card"><h2>Itinerary</h2><button id="plan">Generate with AI</button><ul id="itin"></ul></section>
+<section class="card"><h2>Ask Wandr</h2><form id="ask"><input name="question" placeholder="What can I do in Udupi?" required><button>Ask</button></form><p id="answer"></p></section>
+<section class="card"><h2>Notifications</h2><ul id="notes"></ul></section>
+</main><script src="app.js"></script></body></html>
